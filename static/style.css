@@ -1,0 +1,320 @@
+:root {
+    --bg: #f7f3ea;
+    --bg-soft: #efe7d8;
+    --paper: rgba(255, 252, 247, 0.88);
+    --paper-strong: #fffaf2;
+    --ink: #1d2430;
+    --muted: #5b6473;
+    --line: rgba(44, 62, 80, 0.12);
+    --brand: #d96c3f;
+    --brand-dark: #a14728;
+    --accent: #146b6b;
+    --shadow: 0 24px 70px rgba(67, 44, 18, 0.14);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Trebuchet MS", "Gill Sans", sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at top left, rgba(217, 108, 63, 0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(20, 107, 107, 0.14), transparent 24%),
+        linear-gradient(180deg, #fbf7ef 0%, #f3ece0 100%);
+    min-height: 100vh;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(20, 107, 107, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 107, 107, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+nav {
+    width: min(1160px, calc(100% - 32px));
+    margin: 18px auto 0;
+    padding: 18px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    background: rgba(255, 250, 242, 0.78);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 16px;
+    z-index: 10;
+}
+
+nav h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+nav div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+nav a {
+    color: var(--ink);
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 999px;
+    transition: 0.25s ease;
+}
+
+nav a:hover {
+    background: rgba(20, 107, 107, 0.1);
+    color: var(--accent);
+}
+
+.hero,
+.section,
+.features {
+    width: min(1160px, calc(100% - 32px));
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    z-index: 1;
+}
+
+.hero {
+    display: grid;
+    gap: 18px;
+    padding: 84px 42px 60px;
+    margin-top: 28px;
+    border-radius: 36px;
+    background:
+        linear-gradient(135deg, rgba(255, 250, 242, 0.92), rgba(245, 236, 224, 0.92)),
+        linear-gradient(135deg, rgba(217, 108, 63, 0.08), rgba(20, 107, 107, 0.08));
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -50px;
+    width: 240px;
+    height: 240px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(217, 108, 63, 0.2), rgba(20, 107, 107, 0.24));
+    transform: rotate(22deg);
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(20, 107, 107, 0.1);
+    color: var(--accent);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.hero h1,
+.section h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.05;
+}
+
+.hero h1 {
+    max-width: 760px;
+    font-size: clamp(2.9rem, 7vw, 5.4rem);
+}
+
+.hero p,
+.section p,
+.card p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.hero p {
+    max-width: 720px;
+    font-size: 1.1rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.btn,
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 16px;
+    border: none;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn,
+button {
+    background: linear-gradient(135deg, var(--brand), #e69e52);
+    color: white;
+    box-shadow: 0 14px 28px rgba(217, 108, 63, 0.22);
+}
+
+.btn.secondary {
+    background: rgba(20, 107, 107, 0.12);
+    color: var(--accent);
+    box-shadow: none;
+}
+
+.btn:hover,
+button:hover {
+    transform: translateY(-2px);
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    padding: 24px 0 8px;
+}
+
+.card {
+    padding: 26px;
+    background: var(--paper);
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: var(--shadow);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(20, 107, 107, 0.2);
+}
+
+.card h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+.section {
+    padding: 42px;
+    margin: 26px auto 42px;
+    border-radius: 32px;
+    background: rgba(255, 250, 242, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: var(--shadow);
+}
+
+.section p {
+    max-width: 760px;
+}
+
+.split-section {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.stack {
+    display: grid;
+    gap: 16px;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper-strong);
+    color: var(--ink);
+    font: inherit;
+    outline: none;
+}
+
+input:focus,
+textarea:focus {
+    border-color: rgba(20, 107, 107, 0.45);
+    box-shadow: 0 0 0 4px rgba(20, 107, 107, 0.1);
+}
+
+.form-shell {
+    width: min(560px, calc(100% - 32px));
+    margin: 68px auto;
+    padding: 34px;
+    border-radius: 30px;
+    background: rgba(255, 250, 242, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 1;
+}
+
+.form-shell h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.2rem;
+}
+
+.form-shell p {
+    color: var(--muted);
+}
+
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pill {
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(20, 107, 107, 0.08);
+    color: var(--accent);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 860px) {
+    nav {
+        border-radius: 28px;
+        align-items: flex-start;
+    }
+
+    .split-section {
+        grid-template-columns: 1fr;
+    }
+
+    .hero,
+    .section {
+        padding: 28px 22px;
+    }
+}

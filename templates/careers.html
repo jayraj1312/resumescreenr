@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Careers</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.page{
+    max-width:1100px;
+    margin:40px auto;
+    padding:0 20px 40px;
+    position:relative;
+    z-index:1;
+}
+
+.hero{
+    background:
+        linear-gradient(135deg, rgba(255, 250, 242, 0.95), rgba(245, 236, 224, 0.92)),
+        linear-gradient(135deg, rgba(217, 108, 63, 0.08), rgba(20, 107, 107, 0.08));
+    color:#1d2430;
+    border-radius:28px;
+    padding:34px;
+    margin-bottom:24px;
+    border:1px solid rgba(255,255,255,0.76);
+    box-shadow:0 24px 60px rgba(67, 44, 18, 0.12);
+}
+
+.panel{
+    background:rgba(255, 250, 242, 0.88);
+    border-radius:24px;
+    padding:24px;
+    box-shadow:0 24px 60px rgba(67, 44, 18, 0.12);
+    margin-bottom:20px;
+    color:#0f172a;
+    border:1px solid rgba(255,255,255,0.78);
+}
+
+.panel h3{
+    margin-top:0;
+    color:#0f172a;
+}
+
+.actions{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.interview-question{
+    background:#fff7ed;
+    border:1px solid rgba(217, 108, 63, 0.12);
+    border-radius:18px;
+    padding:16px;
+    margin-top:14px;
+}
+
+.interview-question h4{
+    margin:0 0 8px;
+    color:#146b6b;
+}
+
+.feedback-box{
+    margin-top:12px;
+    background:#fffdf8;
+    border-radius:14px;
+    border:1px solid rgba(44, 62, 80, 0.08);
+    padding:14px;
+}
+
+.analysis-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:14px;
+    margin-top:18px;
+}
+
+.metric{
+    background:#fff7ed;
+    border-radius:16px;
+    padding:14px;
+    border:1px solid rgba(217, 108, 63, 0.12);
+}
+
+.metric h4{
+    margin:0 0 8px;
+    color:#146b6b;
+    font-size:15px;
+}
+
+.metric p,
+.metric ul{
+    margin:0;
+    line-height:1.5;
+    color:#0f172a;
+}
+
+.metric ul{
+    padding-left:18px;
+}
+
+.role-card{
+    background:#fffdf8;
+    border:1px solid rgba(44, 62, 80, 0.08);
+    border-radius:14px;
+    padding:12px;
+    margin-bottom:10px;
+}
+
+.role-card h5{
+    margin:0 0 6px;
+    color:#a14728;
+    font-size:15px;
+}
+
+.muted{
+    color:#475569;
+}
+
+input{
+    color:#0f172a;
+    background:#fffdf8;
+    border:1px solid rgba(44, 62, 80, 0.12);
+    border-radius:14px;
+    padding:12px 14px;
+}
+
+button{
+    color:white;
+    border:none;
+    border-radius:14px;
+    padding:12px 18px;
+    background:linear-gradient(135deg, #d96c3f, #e69e52);
+    box-shadow:0 12px 24px rgba(217, 108, 63, 0.2);
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+<section class="hero">
+<h2>Candidate Resume Review</h2>
+<p>Upload your resume and get ATS-style feedback, role-fit suggestions, and improvement recommendations.</p>
+</section>
+
+<section class="panel">
+<h3>Upload Resume</h3>
+<div class="actions">
+<input type="file" id="file">
+<button onclick="upload()">Upload</button>
+<button onclick="loadMyAnalysis()">Refresh Analysis</button>
+</div>
+<p class="muted" id="uploadStatus">Your latest uploaded resume will appear below.</p>
+</section>
+
+<section class="panel">
+<h3 id="resumeTitle">Latest Resume Analysis</h3>
+<div id="analysisState" class="muted">No resume analysis yet. Upload a PDF to begin.</div>
+<div id="analysisContent"></div>
+</section>
+
+<section class="panel">
+<h3>AI Interview Simulator</h3>
+<div class="actions">
+<button onclick="loadInterviewQuestions()">Generate Questions</button>
+</div>
+<p class="muted" id="interviewState">Upload a resume first, then generate interview questions based on your profile.</p>
+<div id="interviewContent"></div>
+</section>
+</div>
+
+<script>
+let interviewQuestions = [];
+
+function escapeHtml(value){
+return (value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function toList(items, emptyText){
+if(!items || items.length===0){
+    return `<p>${escapeHtml(emptyText)}</p>`;
+}
+return `<ul>${items.map(item=>`<li>${escapeHtml(String(item))}</li>`).join("")}</ul>`;
+}
+
+function roleList(roles){
+if(!roles || roles.length===0){
+    return "<p>No role suggestions yet.</p>";
+}
+
+return roles.map(role => `
+<div class="role-card">
+<h5>${escapeHtml(role.title)} (${escapeHtml(String(role.score))}%)</h5>
+<p><b>Why fit</b></p>
+${toList(role.why_fit, "No explanation available")}
+<p><b>Matched skills</b></p>
+${toList(role.matched_skills, "No matched skills found")}
+<p><b>Missing skills</b></p>
+${toList(role.missing_skills, "No major skill gaps")}
+</div>
+`).join("");
+}
+
+function renderAnalysis(payload){
+const analysis = payload.analysis || {};
+const profile = analysis.profile || {};
+
+document.getElementById("resumeTitle").innerText = `Latest Resume Analysis: ${payload.resume_name || "Resume"}`;
+document.getElementById("analysisState").innerText = "";
+document.getElementById("analysisContent").innerHTML = `
+<div class="analysis-grid">
+    <div class="metric">
+        <h4>ATS Score</h4>
+        <p>${escapeHtml(String(analysis.ats_score ?? "-"))}/100</p>
+    </div>
+    <div class="metric">
+        <h4>Experience Years</h4>
+        <p>${escapeHtml(String(profile.experience_years ?? "Not detected"))}</p>
+    </div>
+    <div class="metric">
+        <h4>Parsed Skills</h4>
+        ${toList(profile.skills, "No skills parsed")}
+    </div>
+    <div class="metric">
+        <h4>Education</h4>
+        ${toList(profile.education, "No education extracted")}
+    </div>
+    <div class="metric">
+        <h4>Projects</h4>
+        ${toList(profile.projects, "No projects extracted")}
+    </div>
+    <div class="metric">
+        <h4>Certifications</h4>
+        ${toList(profile.certifications, "No certifications extracted")}
+    </div>
+    <div class="metric">
+        <h4>Improvement Suggestions</h4>
+        ${toList(analysis.suggestions, "Your resume already has a strong structure")}
+    </div>
+    <div class="metric">
+        <h4>Keyword Suggestions</h4>
+        ${toList(analysis.keyword_suggestions, "No extra keywords suggested")}
+    </div>
+    <div class="metric">
+        <h4>Weak Bullet Points</h4>
+        ${toList(analysis.weak_bullets, "Bullet points look reasonably strong")}
+    </div>
+    <div class="metric">
+        <h4>Top Role Matches</h4>
+        ${roleList(analysis.role_predictions)}
+    </div>
+</div>`;
+}
+
+function renderInterviewQuestions(payload){
+interviewQuestions = payload.questions || [];
+document.getElementById("interviewState").innerText = `Interview set generated for ${payload.target_role || "your profile"}.`;
+
+document.getElementById("interviewContent").innerHTML = interviewQuestions.map((item, index) => `
+<div class="interview-question">
+    <h4>Question ${index + 1}</h4>
+    <p>${escapeHtml(item.question)}</p>
+    <textarea id="answer-${index}" rows="5" placeholder="Write your answer here using STAR format..."></textarea>
+    <button onclick="submitInterviewAnswer(${index})">Get Feedback</button>
+    <div id="feedback-${index}"></div>
+</div>
+`).join("");
+}
+
+function loadInterviewQuestions(){
+fetch("/api/interview_questions")
+.then(async res => ({ ok: res.ok, data: await res.json() }))
+.then(result => {
+    if(!result.ok){
+        document.getElementById("interviewState").innerText = result.data.error || "Unable to generate questions right now.";
+        document.getElementById("interviewContent").innerHTML = "";
+        return;
+    }
+    renderInterviewQuestions(result.data);
+})
+.catch(() => {
+    document.getElementById("interviewState").innerText = "Unable to generate interview questions right now.";
+    document.getElementById("interviewContent").innerHTML = "";
+});
+}
+
+function submitInterviewAnswer(index){
+const item = interviewQuestions[index];
+const answer = document.getElementById(`answer-${index}`).value;
+
+fetch("/api/interview_feedback",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+question:item.question,
+answer:answer
+})
+})
+.then(res=>res.json())
+.then(feedback => {
+    document.getElementById(`feedback-${index}`).innerHTML = `
+    <div class="feedback-box">
+        <p><b>Score:</b> ${escapeHtml(String(feedback.score ?? "-"))}/100</p>
+        <p><b>Feedback:</b> ${escapeHtml(feedback.feedback || "No feedback available")}</p>
+        <p><b>Strengths</b></p>
+        ${toList(feedback.strengths, "No clear strengths detected yet")}
+        <p><b>Improve Next</b></p>
+        ${toList(feedback.improvements, "No major improvements suggested")}
+    </div>`;
+});
+}
+
+function loadMyAnalysis(){
+fetch("/api/my_resume_analysis")
+.then(async res => ({ ok: res.ok, data: await res.json() }))
+.then(result => {
+    if(!result.ok){
+        document.getElementById("analysisState").innerText = result.data.error || "No resume analysis yet.";
+        document.getElementById("analysisContent").innerHTML = "";
+        return;
+    }
+    renderAnalysis(result.data);
+})
+.catch(() => {
+    document.getElementById("analysisState").innerText = "Unable to load resume analysis right now.";
+    document.getElementById("analysisContent").innerHTML = "";
+});
+}
+
+function upload(){
+let file = document.getElementById("file").files[0];
+
+if(!file){
+    alert("Select file first");
+    return;
+}
+
+let data = new FormData();
+data.append("file", file);
+
+fetch("/api/upload",{
+method:"POST",
+body:data
+})
+.then(async res=>({ ok: res.ok, data: await res.json() }))
+.then(result=>{
+if(result.data.error){
+    alert("Login required");
+    window.location.href="/login";
+}else if(result.ok){
+    document.getElementById("uploadStatus").innerText = "Upload complete. Refreshing your analysis...";
+    loadMyAnalysis();
+    document.getElementById("interviewState").innerText = "Resume uploaded. Generate interview questions for the latest profile.";
+    document.getElementById("interviewContent").innerHTML = "";
+}else{
+    alert("Upload failed");
+}
+});
+}
+
+loadMyAnalysis();
+</script>
+
+</body>
+</html>

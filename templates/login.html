@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav>
+<h2>Bhor Corp</h2>
+<div>
+<a href="/">Home</a>
+<a href="/about">About</a>
+<a href="/services">Services</a>
+<a href="/careers">Careers</a>
+<a href="/login">Login</a>
+</div>
+</nav>
+
+<section class="form-shell">
+<span class="eyebrow">Access Portal</span>
+<h2>Login</h2>
+<p>Use the seeded demo accounts below or register a new candidate profile to test the candidate-side experience.</p>
+
+<div class="stack">
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="register()">Register as Candidate</button>
+</div>
+
+<div class="pill-row" style="margin-top:18px;">
+<div class="pill">Candidate: candidate / demo123</div>
+</div>
+</section>
+
+<script>
+function login(){
+fetch("/api/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:document.getElementById("user").value,
+password:document.getElementById("pass").value
+})
+})
+.then(res=>res.json())
+.then(data=>{
+if(data.status==="success"){
+    if(data.role==="admin"){
+        window.location.href="/admin";
+    } else {
+        window.location.href="/careers";
+    }
+}else{
+    alert("Login failed");
+}
+});
+}
+
+function register(){
+fetch("/api/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+username:document.getElementById("user").value,
+password:document.getElementById("pass").value
+})
+})
+.then(async res=>({ ok: res.ok, data: await res.json() }))
+.then(result=>{
+if(result.ok && result.data.status==="success"){
+    alert("Registered successfully");
+}else{
+    alert(result.data.message || "Registration failed");
+}
+});
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bhor Corporation AI Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:'Trebuchet MS', 'Gill Sans', sans-serif;
+    display:flex;
+    background:
+        radial-gradient(circle at top left, rgba(217, 108, 63, 0.12), transparent 26%),
+        radial-gradient(circle at top right, rgba(20, 107, 107, 0.12), transparent 22%),
+        linear-gradient(180deg, #fbf7ef 0%, #f2eadc 100%);
+    color:#1d2430;
+}
+
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:rgba(255, 250, 242, 0.82);
+    backdrop-filter:blur(18px);
+    padding:24px 18px;
+    border-right:1px solid rgba(44, 62, 80, 0.12);
+    box-shadow:0 10px 40px rgba(67, 44, 18, 0.08);
+}
+
+.sidebar h2{
+    text-align:center;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+}
+
+.sidebar button{
+    width:100%;
+    margin:10px 0;
+    padding:12px;
+    border:none;
+    border-radius:14px;
+    background:#fff7ed;
+    color:#1d2430;
+    cursor:pointer;
+    font-weight:700;
+}
+
+.sidebar button:hover{
+    background:#d96c3f;
+    color:white;
+}
+
+.content{
+    flex:1;
+    padding:30px;
+    overflow:auto;
+}
+
+.glass{
+    background:rgba(255, 250, 242, 0.82);
+    padding:24px;
+    border-radius:24px;
+    margin-bottom:20px;
+    border:1px solid rgba(255,255,255,0.75);
+    box-shadow:0 24px 60px rgba(67, 44, 18, 0.12);
+}
+
+.stats{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.stat-card{
+    background:linear-gradient(145deg, #fff8ef, #f3e7d7);
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    width:200px;
+    border:1px solid rgba(44, 62, 80, 0.1);
+}
+
+.card{
+    background:#fffdf8;
+    padding:18px;
+    border-radius:18px;
+    margin:12px 0;
+    border:1px solid rgba(44, 62, 80, 0.1);
+    box-shadow:0 12px 30px rgba(67, 44, 18, 0.08);
+}
+
+.analysis-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:10px;
+    margin-top:12px;
+}
+
+.filter-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.metric{
+    background:#fff7ed;
+    border-radius:16px;
+    padding:14px;
+    border:1px solid rgba(217, 108, 63, 0.12);
+}
+
+.metric h4{
+    margin:0 0 8px;
+    font-size:14px;
+    color:#146b6b;
+}
+
+.metric p,
+.metric ul{
+    margin:0;
+    font-size:14px;
+    line-height:1.5;
+    color:#1d2430;
+}
+
+.metric ul{
+    padding-left:18px;
+}
+
+.role-card{
+    background:#fffdf8;
+    border-radius:14px;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid rgba(44, 62, 80, 0.08);
+}
+
+.role-card h5{
+    margin:0 0 6px;
+    color:#a14728;
+    font-size:15px;
+}
+
+.btn{
+    padding:9px 14px;
+    margin:5px;
+    background:linear-gradient(135deg, #d96c3f, #e69e52);
+    border:none;
+    color:white;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:700;
+    box-shadow:0 12px 24px rgba(217, 108, 63, 0.2);
+}
+
+.hidden{display:none;}
+
+.popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#fffaf2;
+    padding:20px;
+    width:min(500px, 90vw);
+    display:none;
+    border-radius:18px;
+    z-index:10;
+    color:#1d2430;
+    box-shadow:0 24px 60px rgba(67, 44, 18, 0.18);
+}
+
+textarea, input{
+    width:100%;
+    margin:8px 0;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid rgba(44, 62, 80, 0.12);
+    box-sizing:border-box;
+    color:#1d2430;
+    background:#fffdf8;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+<h2>Bhor AI</h2>
+
+<button onclick="showTab('dashboard')">Dashboard</button>
+<button onclick="showTab('upload')">Upload</button>
+<button onclick="showTab('match')">JD Match</button>
+<button onclick="showTab('db')">Database</button>
+<button onclick="showTab('shortlist')">Shortlist</button>
+
+<a href="/logout" style="color:#146b6b;display:block;margin-top:16px;text-align:center;font-weight:700;text-decoration:none;">Logout</a>
+</div>
+
+<div class="content">
+
+<div id="dashboard" class="glass">
+<h2 style="text-align:center;">Overview</h2>
+
+<div class="stats">
+<div class="stat-card">
+<h3>Total Resumes</h3>
+<p id="total"></p>
+</div>
+
+<div class="stat-card">
+<h3>Candidates</h3>
+<p id="candidates"></p>
+</div>
+
+<div class="stat-card">
+<h3>Shortlisted</h3>
+<p id="shortlisted"></p>
+</div>
+</div>
+</div>
+
+<div id="upload" class="glass hidden">
+<h2>Upload Resume</h2>
+<input type="file" id="file">
+<button class="btn" onclick="upload()">Upload</button>
+</div>
+
+<div id="match" class="glass hidden">
+<h2>JD Matching + ATS Analysis</h2>
+
+<textarea id="jd" placeholder="Paste JD" style="height:120px;"></textarea>
+<button class="btn" onclick="match()">Match</button>
+
+<canvas id="chart"></canvas>
+
+<div id="results"></div>
+</div>
+
+<div id="db" class="glass hidden">
+<h2>Resume Database</h2>
+<div class="filter-grid">
+<input id="filterName" placeholder="Filter by name, uploader, email">
+<input id="filterDomain" placeholder="Filter by domain or skill">
+<input id="filterJD" placeholder="Optional JD for match score in report">
+</div>
+<label style="display:flex;align-items:center;gap:10px;margin:8px 0 16px;color:#146b6b;font-weight:700;">
+<input id="filterShortlisted" type="checkbox" style="width:auto;margin:0;">
+Only shortlisted
+</label>
+<button class="btn" onclick="loadDB()">Apply Filters</button>
+<button class="btn" onclick="downloadReport()">Download Excel Report</button>
+<div id="dbData"></div>
+</div>
+
+<div id="shortlist" class="glass hidden">
+<h2>Shortlisted Candidates</h2>
+
+<button class="btn" onclick="loadShortlist()">Load Shortlisted</button>
+
+<div id="shortlistData"></div>
+
+<hr>
+
+<h3>Email Section</h3>
+
+<input id="domain" placeholder="Enter skill (python, java)">
+<button class="btn" onclick="loadEmails()">Filter</button>
+
+<div id="emailList"></div>
+
+<input id="subject" value="You are selected for next round">
+<textarea id="body">Congratulations! You are shortlisted.</textarea>
+
+<button class="btn" onclick="sendAll()">Send All Emails</button>
+</div>
+
+</div>
+
+<div id="popup" class="popup">
+<h3>Resume Preview</h3>
+<p id="popupText"></p>
+<button class="btn" onclick="closePopup()">Close</button>
+</div>
+
+<script>
+let chartInstance = null;
+let emails = [];
+
+function escapeHtml(value){
+    return (value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function toList(items, emptyText){
+    if(!items || items.length === 0){
+        return `<p>${emptyText}</p>`;
+    }
+
+    return `<ul>${items.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+}
+
+function roleList(roles){
+    if(!roles || roles.length === 0){
+        return "<p>No strong role matches yet</p>";
+    }
+
+    return roles.map(role => `
+        <div class="role-card">
+            <h5>${escapeHtml(role.title)} (${escapeHtml(String(role.score))}%)</h5>
+            <p><b>Why fit:</b></p>
+            ${toList(role.why_fit, "No explanation available")}
+            <p><b>Matched skills:</b></p>
+            ${toList(role.matched_skills, "No matching skills found")}
+            <p><b>Missing skills:</b></p>
+            ${toList(role.missing_skills, "No major missing skills")}
+        </div>
+    `).join("");
+}
+
+function showTab(id){
+    document.querySelectorAll(".glass").forEach(e => e.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function loadStats(){
+    fetch("/api/stats")
+    .then(res => res.json())
+    .then(d => {
+        document.getElementById("total").innerText = d.total ?? "-";
+        document.getElementById("candidates").innerText = d.candidates ?? "-";
+        document.getElementById("shortlisted").innerText = d.shortlisted ?? "-";
+    });
+}
+loadStats();
+
+function upload(){
+    let file = document.getElementById("file").files[0];
+    if(!file){
+        alert("Select a file first");
+        return;
+    }
+
+    let data = new FormData();
+    data.append("file", file);
+
+    fetch("/api/upload",{method:"POST",body:data})
+    .then(res => res.json())
+    .then(() => alert("Uploaded successfully"));
+}
+
+function match(){
+    const jdValue = document.getElementById("jd").value;
+
+    fetch("/api/match",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jd:jdValue})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        let labels = [];
+        let scores = [];
+        let html = "";
+
+        data.forEach(d=>{
+            labels.push(d.name);
+            scores.push(d.score);
+
+            const analysis = d.analysis || {};
+            const safeName = JSON.stringify(d.name);
+            const safeText = JSON.stringify(d.text || "");
+
+            html += `
+            <div class="card">
+            <b>${escapeHtml(d.name)}</b> | Match Score: ${escapeHtml(String(d.score))}
+            <br>
+            <button class="btn" onclick='shortlist(${safeName}, ${d.score})'>Shortlist</button>
+            <button class="btn" onclick='preview(${safeText})'>View</button>
+            <div class="analysis-grid">
+                <div class="metric">
+                    <h4>ATS Score</h4>
+                    <p>${escapeHtml(String(analysis.ats_score ?? "-"))}/100</p>
+                </div>
+                <div class="metric">
+                    <h4>Experience Relevance</h4>
+                    <p>${escapeHtml(String(analysis.experience_relevance ?? "-"))}%</p>
+                </div>
+                <div class="metric">
+                    <h4>Matched Skills</h4>
+                    ${toList(analysis.matched_skills, "No strong overlaps detected")}
+                </div>
+                <div class="metric">
+                    <h4>Missing Skills</h4>
+                    ${toList(analysis.missing_skills, "No major skill gaps found")}
+                </div>
+                <div class="metric">
+                    <h4>Keyword Suggestions</h4>
+                    ${toList(analysis.keyword_suggestions, "No extra keywords suggested")}
+                </div>
+                <div class="metric">
+                    <h4>Weak Bullet Points</h4>
+                    ${toList(analysis.weak_bullets, "Bullet points look reasonably strong")}
+                </div>
+                <div class="metric">
+                    <h4>Learning Recommendations</h4>
+                    ${toList(analysis.recommendations, "No course suggestions needed")}
+                </div>
+                <div class="metric">
+                    <h4>Structured Skills</h4>
+                    ${toList(analysis.profile?.skills, "No skills parsed")}
+                </div>
+                <div class="metric">
+                    <h4>Education</h4>
+                    ${toList(analysis.profile?.education, "No education extracted")}
+                </div>
+                <div class="metric">
+                    <h4>Projects</h4>
+                    ${toList(analysis.profile?.projects, "No projects extracted")}
+                </div>
+                <div class="metric">
+                    <h4>Experience Years</h4>
+                    <p>${escapeHtml(String(analysis.profile?.experience_years ?? "Not detected"))}</p>
+                </div>
+                <div class="metric">
+                    <h4>Top Role Predictions</h4>
+                    ${roleList(analysis.role_predictions)}
+                </div>
+            </div>
+            </div>`;
+        });
+
+        document.getElementById("results").innerHTML = html || "<p>No resumes available.</p>";
+
+        if(chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(document.getElementById("chart"),{
+        type:"bar",
+        data:{labels:labels,datasets:[{label:"Match Score",data:scores,backgroundColor:"#3b82f6"}]}
+        });
+    });
+}
+
+function loadDB(){
+    const params = new URLSearchParams({
+        name: document.getElementById("filterName").value,
+        domain: document.getElementById("filterDomain").value,
+        jd: document.getElementById("filterJD").value
+    });
+
+    if(document.getElementById("filterShortlisted").checked){
+        params.set("shortlisted", "1");
+    }
+
+    fetch(`/api/resumes?${params.toString()}`)
+    .then(res=>res.json())
+    .then(data=>{
+        let html = "";
+
+        data.forEach(d=>{
+            const safeName = JSON.stringify(d.name);
+            const safeText = JSON.stringify(d.text || "");
+
+            html += `
+            <div class="card">
+            <b>${escapeHtml(d.name)}</b> - ${escapeHtml(d.uploader)}
+            <br>Email: ${escapeHtml(d.email || "No email")}
+            <br>Role: ${escapeHtml(d.top_role || "Unknown")} | ATS: ${escapeHtml(String(d.ats_score ?? "-"))} | Shortlisted: ${escapeHtml(d.shortlisted || "No")}
+            <br>JD Match: ${escapeHtml(String(d.jd_match_score || "-"))}
+            <br>Skills: ${escapeHtml(d.skills || "Not detected")}
+            <br>
+            <button class="btn" onclick='preview(${safeText})'>View</button>
+            <button class="btn" onclick='deleteResume(${safeName})'>Delete</button>
+            </div>`;
+        });
+
+        document.getElementById("dbData").innerHTML = html || "<p>No resumes found.</p>";
+    });
+}
+
+function downloadReport(){
+    const params = new URLSearchParams({
+        name: document.getElementById("filterName").value,
+        domain: document.getElementById("filterDomain").value,
+        jd: document.getElementById("filterJD").value
+    });
+
+    if(document.getElementById("filterShortlisted").checked){
+        params.set("shortlisted", "1");
+    }
+
+    window.location.href = `/api/export_report?${params.toString()}`;
+}
+
+function deleteResume(name){
+    if(!confirm("Delete this resume?")) return;
+
+    fetch("/api/delete_resume",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:name})
+    })
+    .then(()=> {
+        alert("Deleted");
+        loadDB();
+    });
+}
+
+function preview(text){
+    document.getElementById("popupText").innerText = text;
+    document.getElementById("popup").style.display = "block";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display = "none";
+}
+
+function shortlist(name, score){
+    fetch("/api/shortlist",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:name,score:score,jd:document.getElementById("jd").value})
+    }).then(() => alert("Candidate shortlisted"));
+}
+
+function loadShortlist(){
+    fetch("/api/get_shortlist")
+    .then(res=>res.json())
+    .then(data=>{
+        let html = "";
+
+        if(data.length===0){
+            html = "No shortlisted candidates";
+        }
+
+        data.forEach(d=>{
+            const safeName = JSON.stringify(d.name);
+            html += `
+            <div class="card">
+            ${escapeHtml(d.name)} | ${escapeHtml(String(d.score))} | ${escapeHtml(d.email || "No email")}
+            <button class="btn" onclick='deleteShort(${safeName})'>Delete</button>
+            </div>`;
+        });
+
+        document.getElementById("shortlistData").innerHTML = html;
+    });
+}
+
+function deleteShort(name){
+    fetch("/api/delete_shortlist",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:name})
+    })
+    .then(()=>loadShortlist());
+}
+
+function loadEmails(){
+    fetch("/api/shortlist_emails",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({domain:document.getElementById("domain").value})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        emails = data;
+
+        let html = "";
+        if(data.length===0){
+            html = "No candidates found";
+        }
+
+        data.forEach(e=>{
+            html += `<p>${escapeHtml(e.name)} - ${escapeHtml(e.email)}</p>`;
+        });
+
+        document.getElementById("emailList").innerHTML = html;
+    });
+}
+
+function sendAll(){
+    if(emails.length===0){
+        alert("No candidates selected");
+        return;
+    }
+
+    emails.forEach(e=>{
+        fetch("/api/email",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+        email:e.email,
+        subject:document.getElementById("subject").value,
+        body:document.getElementById("body").value
+        })
+        });
+    });
+
+    alert("Emails sent successfully");
+}
+</script>
+
+</body>
+</html>
